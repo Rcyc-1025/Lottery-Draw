@@ -8,6 +8,7 @@
   4. 淘汰模式：中奖者从奖池移除，不会重复中奖
   5. 抽奖记录查询、备注，支持导出记录与剩余抽奖选项（CSV/TXT）
   6. 三语言支持：中文、英式英语、美式英语
+  7. 删除单条抽奖记录（选中后按 Delete 键），中奖者同时放回奖池
 运行：python lottery.py
 """
 
@@ -65,6 +66,7 @@ I18N = {
         "msg_no_pool": "奖池为空，没有可导出的剩余选项。",
         "msg_pool_exported": "剩余抽奖选项（{} 项）已导出到：\n{}",
         "btn_edit_note": "编辑备注",
+        "btn_delete_record": "删除记录",
         "col_note": "备注",
         "note_title": "编辑备注",
         "note_label": "备注内容（可为空）：",
@@ -116,6 +118,8 @@ I18N = {
         "msg_export_success": "导出成功",
         "msg_exported_to": "记录已导出到：\n{}",
         "msg_export_failed": "导出失败",
+        "msg_record_deleted": "已删除第 {} 轮记录，{} 已放回奖池。",
+        "msg_record_deleted_nopool": "已删除第 {} 轮记录。",
         "msg_clear_records": "确定清空所有抽奖记录吗？（同时删除本地记录文件）",
         "msg_please_input": "请输入至少一个抽奖项。",
         "msg_all_exist": "输入的项均已存在于名单中。",
@@ -161,6 +165,7 @@ I18N = {
         "msg_no_pool": "The pool is empty; there are no remaining entries to export.",
         "msg_pool_exported": "Remaining entries ({}) exported to:\n{}",
         "btn_edit_note": "Edit Note",
+        "btn_delete_record": "Delete Record",
         "col_note": "Note",
         "note_title": "Edit Note",
         "note_label": "Note (can be left empty):",
@@ -212,6 +217,8 @@ I18N = {
         "msg_export_success": "Export Successful",
         "msg_exported_to": "Records exported to:\n{}",
         "msg_export_failed": "Export Failed",
+        "msg_record_deleted": "Record #{} deleted; {} returned to the pool.",
+        "msg_record_deleted_nopool": "Record #{} deleted.",
         "msg_clear_records": "Clear all draw records? (local record file will also be deleted)",
         "msg_please_input": "Please enter at least one entry.",
         "msg_all_exist": "All entered entries already exist in the list.",
@@ -257,6 +264,7 @@ I18N = {
         "msg_no_pool": "The pool is empty; there are no remaining entries to export.",
         "msg_pool_exported": "Remaining entries ({}) exported to:\n{}",
         "btn_edit_note": "Edit Note",
+        "btn_delete_record": "Delete Record",
         "col_note": "Note",
         "note_title": "Edit Note",
         "note_label": "Note (can be left empty):",
@@ -308,6 +316,8 @@ I18N = {
         "msg_export_success": "Export Successful",
         "msg_exported_to": "Records exported to:\n{}",
         "msg_export_failed": "Export Failed",
+        "msg_record_deleted": "Record #{} deleted; {} returned to the pool.",
+        "msg_record_deleted_nopool": "Record #{} deleted.",
         "msg_clear_records": "Clear all draw records? (local record file will also be deleted)",
         "msg_please_input": "Please enter at least one entry.",
         "msg_all_exist": "All entered entries already exist in the list.",
@@ -445,7 +455,9 @@ class LotteryApp:
         self.btn_export_pool.config(text=t("btn_export_pool"))
         self.btn_export_settings.config(text=t("btn_export_settings"))
         self.btn_edit_note.config(text=t("btn_edit_note"))
+        self.btn_delete_record.config(text=t("btn_delete_record"))
         self.btn_clear_records.config(text=t("btn_clear_records"))
+        self.lbl_notice.config(text="")
         self.tree.heading("time", text=t("col_time"))
         self.tree.heading("round", text=t("col_round"))
         self.tree.heading("result", text=t("col_result"))
@@ -521,8 +533,14 @@ class LotteryApp:
         self.frame_records = ttk.LabelFrame(self.root, padding=8)
         self.frame_records.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
 
+        # 轻提示行：删除记录等操作在这里给反馈，不占抽奖显示区的大号字体
+        self.lbl_notice = ttk.Label(self.frame_records, foreground="#666", anchor=tk.W)
+        self.lbl_notice.pack(side=tk.TOP, fill=tk.X, pady=(0, 4))
+
         cols = ("time", "round", "result", "note")
-        self.tree = ttk.Treeview(self.frame_records, columns=cols, show="headings", height=8)
+        # 记录表只允许单选：删除记录一次只作用于选中的那一行
+        self.tree = ttk.Treeview(self.frame_records, columns=cols, show="headings",
+                                 height=8, selectmode="browse")
         self.tree.column("time", width=150, anchor=tk.CENTER)
         self.tree.column("round", width=50, anchor=tk.CENTER)
         self.tree.column("result", width=380, anchor=tk.W)
@@ -532,6 +550,7 @@ class LotteryApp:
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         sb.pack(side=tk.LEFT, fill=tk.Y)
         self.tree.bind("<Double-1>", lambda e: self.edit_note())
+        self.tree.bind("<Delete>", lambda e: self.delete_record())
 
         btns = ttk.Frame(self.frame_records)
         btns.pack(side=tk.LEFT, fill=tk.Y, padx=(8, 0))
@@ -543,6 +562,8 @@ class LotteryApp:
         self.btn_export_settings.pack(fill=tk.X, pady=(6, 0))
         self.btn_edit_note = ttk.Button(btns, command=self.edit_note)
         self.btn_edit_note.pack(fill=tk.X, pady=(6, 0))
+        self.btn_delete_record = ttk.Button(btns, command=self.delete_record)
+        self.btn_delete_record.pack(fill=tk.X, pady=(6, 0))
         self.btn_clear_records = ttk.Button(btns, command=self.clear_records)
         self.btn_clear_records.pack(fill=tk.X, pady=(6, 0))
 
@@ -984,6 +1005,74 @@ class LotteryApp:
         ttk.Button(btn_frame, text=t("btn_confirm"), command=on_confirm).pack(side=tk.RIGHT)
         ttk.Button(btn_frame, text=t("btn_cancel"), command=win.destroy).pack(side=tk.RIGHT, padx=(0, 8))
         win.bind("<Control-Return>", lambda e: on_confirm())
+
+    def _refresh_records_tree(self):
+        """用内存中的记录重建记录表格，保证行 iid 与 records 下标一一对应。"""
+        for item in self.tree.get_children():
+            self.tree.delete(item)
+        for idx, (time_str, round_no, result_str, note) in enumerate(self.records):
+            self.tree.insert("", tk.END, iid=str(idx),
+                             values=(time_str, round_no, result_str, note))
+
+    def delete_record(self):
+        """删除选中的一条抽奖记录（Delete 键触发，不弹确认框）。
+
+        同时把该记录中的中奖者放回奖池，相当于撤销这次中奖：
+        只放回仍在名单里的选项，按名单原有顺序插回，已在奖池中的不重复插入。
+        删掉的若是最大轮次，轮次号回退到剩余最大轮次，避免后续抽奖跳号；
+        记录被删空时与「清空记录」一致地删除本地记录文件。
+        """
+        t = self._t
+        selection = self.tree.selection()
+        if not selection:
+            messagebox.showwarning(t("msg_confirm"), t("msg_select_record"))
+            return
+        try:
+            idx = int(selection[0])
+        except ValueError:
+            return
+        if not (0 <= idx < len(self.records)):
+            return
+        round_no, result_str = self.records[idx][1], self.records[idx][2]
+        del self.records[idx]
+
+        # 中奖者放回奖池（仅限仍在名单中、且当前不在奖池里的）
+        name_set = set(self.name_list)
+        restored = []
+        for part in result_str.split("、"):
+            name = part.strip()
+            if name and name in name_set and name not in self.pool and name not in restored:
+                restored.append(name)
+        if restored:
+            pool_set = set(self.pool)
+            pool_set.update(restored)
+            self.pool = [n for n in self.name_list if n in pool_set]
+            self._save_list()
+            self._refresh_count()
+
+        # 记录文件：还有记录就整体重写，删空则删除文件（与清空记录一致）
+        if self.records:
+            self._rewrite_records_file()
+        elif os.path.exists(RECORD_FILE):
+            os.remove(RECORD_FILE)
+
+        # 轮次号回退到剩余最大轮次
+        if self.records:
+            max_round = max(r[1] for r in self.records)
+            if self.round_no > max_round:
+                self.round_no = max_round
+        else:
+            self.round_no = 0
+
+        self._refresh_records_tree()
+
+        # 轻提示（不弹窗、不挡操作，也不占用抽奖显示区的大号字体）
+        if restored:
+            self.lbl_notice.config(
+                text=t("msg_record_deleted").format(round_no, "、".join(restored)))
+        else:
+            self.lbl_notice.config(
+                text=t("msg_record_deleted_nopool").format(round_no))
 
     def export_records(self):
         t = self._t

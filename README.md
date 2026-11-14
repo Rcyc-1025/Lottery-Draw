@@ -9,7 +9,7 @@ No third-party dependencies — runs with the standard library only.
 
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-blue.svg)](https://opensource.org/licenses/MPL-2.0)
 [![Python](https://img.shields.io/badge/Python-3.x-yellow.svg)](https://www.python.org/)
-[![Release](https://img.shields.io/badge/release-v1.1.0-green.svg)](https://github.com/Rcyc-1025/Lottery-Draw/releases)
+[![Release](https://img.shields.io/badge/release-v1.2.0-green.svg)](https://github.com/Rcyc-1025/Lottery-Draw/releases)
 
 </div>
 
@@ -36,6 +36,7 @@ When you need to run a raffle / lucky draw in an offline environment (office par
 - **List Manager** — view every entry with a clear status (in pool / eliminated / has draw record / eliminated with record), filter by status, and use **checkbox multi-select** to batch-delete or batch-set the pool status
 - **Record notes** — double-click a record row (or use the *Edit Note* button) to attach a note to any draw
 - **Record history** — every draw (time / round / result / note) is shown in a table and persisted locally, restored on restart
+- **Delete a record** — select a record row and press <kbd>Delete</kbd> (or click *Delete Record*); no confirmation dialog. The winner goes back into the pool, so a mistaken draw can be undone on the spot
 - **Export records** — one-click export to CSV with a note column (utf-8-sig, opens correctly in Excel)
 - **Export remaining entries** — export the current non-eliminated pool to a txt file (one entry per line, ready to be re-imported)
 - **Separate export locations** — independently configure the default save folder for draw records and for remaining entries
@@ -69,7 +70,7 @@ python lottery.py
 1. Click **Import List (txt)** and select a txt file with one entry per line (see `names_example.txt`), **or** click **Add Manually** to type entries directly. The list is remembered after restart.
 2. Set the number of winners per draw and toggle **Elimination mode** as needed.
 3. Click **Start Draw** (UK) / **Start Drawing** (US) to draw. The display scrolls for ~2 seconds then shows the winner(s).
-4. Double-click a record row (or click **Edit Note**) to attach a note; open **Manage List** to review statuses or batch-manage entries.
+4. Double-click a record row (or click **Edit Note**) to attach a note; select a row and press <kbd>Delete</kbd> (or click **Delete Record**) to remove it and return the winner to the pool; open **Manage List** to review statuses or batch-manage entries.
 5. Click **Export Records** to export the history as CSV, **Export Remaining Entries** to export the remaining pool as txt, or **Export Settings** to configure separate save folders.
 6. Switch the interface language anytime from the language dropdown at the top.
 
@@ -129,6 +130,7 @@ Lottery-Draw/
 ├── names_example.txt     # Example name list
 ├── README.md             # Documentation
 ├── LICENSE               # Mozilla Public License 2.0
+├── .gitattributes        # Enforce LF line endings
 └── .gitignore            # Ignore local artifacts
 ```
 
@@ -149,6 +151,22 @@ Run-time generated files (not tracked by git):
 - The name list, current pool, draw history and settings are stored locally next to the script; these files are excluded from git via `.gitignore`.
 - Eliminated entries are kept out of the pool and are never drawn; *Export Remaining Entries* only contains entries still in the pool.
 - The random selection uses Python's `random` module (Mersenne Twister), which is **not** cryptographically secure. Not recommended for high-stakes gambling.
+
+### 9. Changelog
+
+#### v1.2.0
+
+- **Delete a single record** — select a record row and press <kbd>Delete</kbd> (or click *Delete Record*), no confirmation dialog. The winner is returned to the pool; the round number rolls back when the last round is removed, and the local record file is deleted once no records remain.
+- **Notice line in the record area** — deletion feedback is shown as a small line above the table instead of taking over the large draw display.
+- Repository line endings normalized to LF (`.gitattributes` added).
+
+#### v1.1.0
+
+- Notes per draw, list manager with status filters and checkbox batch actions, automatic persistence, trilingual UI.
+
+#### v1.0
+
+- Initial release: import or type a list, rolling draw animation, elimination mode, CSV export.
 
 ### License
 
@@ -185,6 +203,7 @@ This project is licensed under the **Mozilla Public License 2.0** — see the [L
 - **名单管理**：查看每项状态（在奖池中 / 已淘汰 / 有该选项记录 / 已淘汰（有记录）），可按状态筛选，并通过**勾选式多选**批量删除或批量修改奖池状态
 - **抽奖备注**：双击记录行（或点「编辑备注」）即可为任意一轮抽奖添加备注
 - **抽奖记录**：每次抽奖（时间 / 轮次 / 中奖结果 / 备注）实时展示，并自动保存到本地文件，重启后自动恢复
+- **删除记录**：选中记录行按 <kbd>Delete</kbd>（或点「删除记录」）即可删除，无需确认框；中奖者自动放回奖池，抽错了可以当场撤销
 - **导出记录**：一键导出带备注列的 CSV（utf-8-sig 编码，Excel 打开不乱码）
 - **导出剩余选项**：把当前未淘汰的奖池导出为 txt（一行一个，可直接再次导入）
 - **导出位置分别设置**：抽奖记录与剩余选项可分别配置默认保存文件夹
@@ -218,7 +237,7 @@ python lottery.py
 1. 点击 **导入名单(txt)** 选择 txt 文件（一行一个选项，参考 `names_example.txt`），**或**点击 **手动添加** 直接输入；名单重启后仍会保留。
 2. 设置 **每次抽取** 数量，按需勾选 **淘汰模式**。
 3. 点击 **开始抽奖**，显示区滚动约 2 秒后揭晓中奖者。
-4. 双击记录行可添加备注；点击 **名单管理** 查看状态或批量管理选项。
+4. 双击记录行可添加备注；选中记录行按 <kbd>Delete</kbd>（或点 **删除记录**）可删除该记录并把中奖者放回奖池；点击 **名单管理** 查看状态或批量管理选项。
 5. 点击 **导出记录** 导出历史 CSV、**导出剩余选项** 导出剩余奖池 txt，或在 **导出设置** 中分别配置保存文件夹。
 6. 顶部语言下拉框可随时切换界面语言。
 
@@ -278,6 +297,7 @@ Lottery-Draw/
 ├── names_example.txt     # 示例名单
 ├── README.md             # 说明文档
 ├── LICENSE               # Mozilla Public License 2.0
+├── .gitattributes        # 统一 LF 换行符
 └── .gitignore            # 忽略本地生成文件
 ```
 
@@ -298,6 +318,22 @@ Lottery-Draw/
 - 名单、当前奖池、抽奖记录和设置均保存在脚本同目录，这些文件已通过 `.gitignore` 排除，不会上传。
 - 已淘汰选项不在奖池中，永远不会被抽中；「导出剩余选项」只包含仍在奖池中的项。
 - 随机抽取使用 Python `random` 模块（Mersenne Twister），**非**密码学安全，不建议用于高赌注博彩。
+
+### 更新日志
+
+#### v1.2.0
+
+- **删除单条记录**：选中记录行按 <kbd>Delete</kbd>（或点「删除记录」）即可删除，无需确认框。中奖者自动放回奖池；删掉的是最后一轮时轮次号回退，删空后自动清理本地记录文件。
+- **记录区轻提示行**：删除等操作的反馈改为表格上方一行小字，不再占用抽奖显示区的大号字体。
+- 仓库换行符统一为 LF（新增 `.gitattributes`）。
+
+#### v1.1.0
+
+- 新增抽奖备注、名单管理（状态筛选 + 勾选批量操作）、自动持久化、三语言界面。
+
+#### v1.0
+
+- 首个版本：导入或手动添加名单、滚动抽奖动画、淘汰模式、CSV 导出。
 
 ### 许可证
 
