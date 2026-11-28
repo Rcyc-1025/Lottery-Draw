@@ -7,7 +7,7 @@
   3. 抽奖（滚动动画），支持设置每次抽取数量
   4. 淘汰模式：中奖者从奖池移除，不会重复中奖
   5. 抽奖记录查询、备注，支持导出记录与剩余抽奖选项（CSV/TXT）
-  6. 三语言支持：中文、英式英语、美式英语
+  6. 中文界面（单语言，不再提供英文切换）
   7. 删除单条抽奖记录（选中后按 Delete 键），中奖者同时放回奖池
 运行：python lottery.py
 """
@@ -25,11 +25,7 @@ RECORD_FILE = os.path.join(BASE_DIR, "lottery_records.csv")
 CONFIG_FILE = os.path.join(BASE_DIR, "lottery_config.json")
 LIST_FILE = os.path.join(BASE_DIR, "lottery_list.json")
 
-# ---------------- 多语言字典 ----------------
-# 英式英语(en_GB)与美式英语(en_US)的差异采用真实拼写/用词区别：
-#   Programme(GB) / Program(US)
-#   Draw(GB) / Drawing(US)
-#   Raffle(GB) / Lottery(US)
+# ---------------- 界面文案字典（仅中文） ----------------
 I18N = {
     "zh": {
         "app_title": "抽奖程序",
@@ -38,7 +34,7 @@ I18N = {
         "btn_manage_list": "名单管理",
         "btn_clear_list": "清空名单",
         "lbl_count": "名单: {} 人 | 奖池剩余: {} 人",
-        "lbl_draw_count": "每次抽取:",
+        "lbl_draw_count": "连续抽取:",
         "chk_eliminate": "淘汰模式(中奖后移出奖池)",
         "frame_draw": "抽奖区",
         "display_init": "请先导入名单",
@@ -71,7 +67,6 @@ I18N = {
         "note_title": "编辑备注",
         "note_label": "备注内容（可为空）：",
         "msg_select_record": "请先在表格中选择一条记录。",
-        "lbl_language": "语言:",
         "manual_title": "手动添加抽奖项",
         "manual_label": "每行输入一个抽奖项，点确认后添加到奖池：",
         "btn_confirm": "确认添加",
@@ -130,212 +125,7 @@ I18N = {
         "csv_note": "备注",
         "display_default_after_clear": "请先导入名单",
     },
-    "en_GB": {
-        "app_title": "Lottery Programme",
-        "btn_import": "Import List (txt)",
-        "btn_add_manual": "Add Manually",
-        "btn_manage_list": "Manage List",
-        "btn_clear_list": "Clear List",
-        "lbl_count": "List: {} | Pool remaining: {}",
-        "lbl_draw_count": "Draw count:",
-        "chk_eliminate": "Elimination mode (winners removed from pool)",
-        "frame_draw": "Draw Area",
-        "display_init": "Please import a name list first",
-        "btn_draw": "Start Draw",
-        "btn_drawing": "Drawing...",
-        "frame_records": "Draw Records",
-        "col_time": "Time",
-        "col_round": "Round",
-        "col_result": "Result",
-        "btn_export": "Export Records",
-        "btn_export_pool": "Export Remaining Entries",
-        "btn_clear_records": "Clear Records",
-        "btn_export_settings": "Export Settings",
-        "dlg_export_dir": "Select default export folder",
-        "dlg_export_settings": "Export Settings",
-        "export_target_records": "Draw records export location",
-        "export_target_pool": "Remaining entries export location",
-        "btn_choose_folder": "Choose Folder",
-        "btn_reset_dir": "Reset to Default",
-        "export_dir_default": "Default (program folder)",
-        "msg_export_dir_set": "Set to:\n{}",
-        "msg_export_dir_default": "Restored to the default export location (program folder).",
-        "dlg_export_pool": "Export Remaining Entries",
-        "ft_txt": "Text files",
-        "msg_no_pool": "The pool is empty; there are no remaining entries to export.",
-        "msg_pool_exported": "Remaining entries ({}) exported to:\n{}",
-        "btn_edit_note": "Edit Note",
-        "btn_delete_record": "Delete Record",
-        "col_note": "Note",
-        "note_title": "Edit Note",
-        "note_label": "Note (can be left empty):",
-        "msg_select_record": "Please select a record in the table first.",
-        "lbl_language": "Language:",
-        "manual_title": "Add Entries Manually",
-        "manual_label": "Enter one entry per line, then confirm to add to the pool:",
-        "btn_confirm": "Confirm",
-        "btn_cancel": "Cancel",
-        "dlg_select_list": "Select Name List",
-        "ft_text": "Text files",
-        "ft_all": "All files",
-        "msg_empty_list": "Name list is empty, please check the file content (one entry per line).",
-        "msg_import_failed": "Import Failed",
-        "msg_imported": "Imported {} entries, click Start Draw",
-        "msg_added": "Added {} entries, {} total",
-        "manage_title": "Manage Name List",
-        "col_entry": "Entry",
-        "col_status": "Status",
-        "status_in_pool": "In pool",
-        "status_eliminated": "Eliminated",
-        "status_has_record": "Has draw record",
-        "status_eliminated_record": "Eliminated (has record)",
-        "btn_delete_selected": "Delete Selected",
-        "btn_multi": "Multi-select",
-        "btn_multi_exit": "Exit Multi-select",
-        "btn_check_all": "Select All",
-        "btn_uncheck_all": "Deselect All",
-        "col_check": "Select",
-        "btn_apply_status": "Apply Status",
-        "lbl_set_status": "Set selected to:",
-        "msg_status_updated": "Updated the status of {} entries.",
-        "lbl_filter": "Filter:",
-        "filter_all": "All",
-        "filter_in_pool": "In pool",
-        "filter_eliminated": "Eliminated",
-        "filter_has_record": "Has draw record",
-        "msg_select_entry": "Please select entries in the list first.",
-        "msg_confirm_delete": "Delete the {} selected entries?\nThey will be removed from both the list and the pool.",
-        "msg_entries_deleted": "Deleted {} entries.",
-        "msg_manage_empty": "The name list is currently empty.",
-        "msg_confirm": "Confirm",
-        "msg_clear_list": "Clear the name list and pool?",
-        "msg_pool_empty": "Pool is empty! Please import a name list, or the pool has been exhausted.",
-        "msg_pool_insufficient": "Only {} entries left in the pool, fewer than the draw count {}.",
-        "msg_no_records": "No draw records.",
-        "dlg_export": "Export Draw Records",
-        "ft_csv": "CSV files",
-        "msg_export_success": "Export Successful",
-        "msg_exported_to": "Records exported to:\n{}",
-        "msg_export_failed": "Export Failed",
-        "msg_record_deleted": "Record #{} deleted; {} returned to the pool.",
-        "msg_record_deleted_nopool": "Record #{} deleted.",
-        "msg_clear_records": "Clear all draw records? (local record file will also be deleted)",
-        "msg_please_input": "Please enter at least one entry.",
-        "msg_all_exist": "All entered entries already exist in the list.",
-        "msg_encoding_error": "Unrecognised file encoding",
-        "csv_time": "Time",
-        "csv_round": "Round",
-        "csv_result": "Result",
-        "csv_note": "Note",
-        "display_default_after_clear": "Please import a name list first",
-    },
-    "en_US": {
-        "app_title": "Lottery Program",
-        "btn_import": "Import List (txt)",
-        "btn_add_manual": "Add Manually",
-        "btn_manage_list": "Manage List",
-        "btn_clear_list": "Clear List",
-        "lbl_count": "List: {} | Pool remaining: {}",
-        "lbl_draw_count": "Draw count:",
-        "chk_eliminate": "Elimination mode (winners removed from pool)",
-        "frame_draw": "Drawing Area",
-        "display_init": "Please import a name list first",
-        "btn_draw": "Start Drawing",
-        "btn_drawing": "Drawing...",
-        "frame_records": "Draw Records",
-        "col_time": "Time",
-        "col_round": "Round",
-        "col_result": "Result",
-        "btn_export": "Export Records",
-        "btn_export_pool": "Export Remaining Entries",
-        "btn_clear_records": "Clear Records",
-        "btn_export_settings": "Export Settings",
-        "dlg_export_dir": "Select default export folder",
-        "dlg_export_settings": "Export Settings",
-        "export_target_records": "Draw records export location",
-        "export_target_pool": "Remaining entries export location",
-        "btn_choose_folder": "Choose Folder",
-        "btn_reset_dir": "Reset to Default",
-        "export_dir_default": "Default (program folder)",
-        "msg_export_dir_set": "Set to:\n{}",
-        "msg_export_dir_default": "Restored to the default export location (program folder).",
-        "dlg_export_pool": "Export Remaining Entries",
-        "ft_txt": "Text files",
-        "msg_no_pool": "The pool is empty; there are no remaining entries to export.",
-        "msg_pool_exported": "Remaining entries ({}) exported to:\n{}",
-        "btn_edit_note": "Edit Note",
-        "btn_delete_record": "Delete Record",
-        "col_note": "Note",
-        "note_title": "Edit Note",
-        "note_label": "Note (can be left empty):",
-        "msg_select_record": "Please select a record in the table first.",
-        "lbl_language": "Language:",
-        "manual_title": "Add Entries Manually",
-        "manual_label": "Enter one entry per line, then confirm to add to the pool:",
-        "btn_confirm": "Confirm",
-        "btn_cancel": "Cancel",
-        "dlg_select_list": "Select Name List",
-        "ft_text": "Text files",
-        "ft_all": "All files",
-        "msg_empty_list": "Name list is empty, please check the file content (one entry per line).",
-        "msg_import_failed": "Import Failed",
-        "msg_imported": "Imported {} entries, click Start Drawing",
-        "msg_added": "Added {} entries, {} total",
-        "manage_title": "Manage Name List",
-        "col_entry": "Entry",
-        "col_status": "Status",
-        "status_in_pool": "In pool",
-        "status_eliminated": "Eliminated",
-        "status_has_record": "Has draw record",
-        "status_eliminated_record": "Eliminated (has record)",
-        "btn_delete_selected": "Delete Selected",
-        "btn_multi": "Multi-select",
-        "btn_multi_exit": "Exit Multi-select",
-        "btn_check_all": "Select All",
-        "btn_uncheck_all": "Deselect All",
-        "col_check": "Select",
-        "btn_apply_status": "Apply Status",
-        "lbl_set_status": "Set selected to:",
-        "msg_status_updated": "Updated the status of {} entries.",
-        "lbl_filter": "Filter:",
-        "filter_all": "All",
-        "filter_in_pool": "In pool",
-        "filter_eliminated": "Eliminated",
-        "filter_has_record": "Has draw record",
-        "msg_select_entry": "Please select entries in the list first.",
-        "msg_confirm_delete": "Delete the {} selected entries?\nThey will be removed from both the list and the pool.",
-        "msg_entries_deleted": "Deleted {} entries.",
-        "msg_manage_empty": "The name list is currently empty.",
-        "msg_confirm": "Confirm",
-        "msg_clear_list": "Clear the name list and pool?",
-        "msg_pool_empty": "Pool is empty! Please import a name list, or the pool has been exhausted.",
-        "msg_pool_insufficient": "Only {} entries left in the pool, fewer than the draw count {}.",
-        "msg_no_records": "No draw records.",
-        "dlg_export": "Export Draw Records",
-        "ft_csv": "CSV files",
-        "msg_export_success": "Export Successful",
-        "msg_exported_to": "Records exported to:\n{}",
-        "msg_export_failed": "Export Failed",
-        "msg_record_deleted": "Record #{} deleted; {} returned to the pool.",
-        "msg_record_deleted_nopool": "Record #{} deleted.",
-        "msg_clear_records": "Clear all draw records? (local record file will also be deleted)",
-        "msg_please_input": "Please enter at least one entry.",
-        "msg_all_exist": "All entered entries already exist in the list.",
-        "msg_encoding_error": "Unrecognized file encoding",
-        "csv_time": "Time",
-        "csv_round": "Round",
-        "csv_result": "Result",
-        "csv_note": "Note",
-        "display_default_after_clear": "Please import a name list first",
-    },
 }
-
-LANGUAGE_LABELS = {
-    "zh": "中文",
-    "en_GB": "English (UK)",
-    "en_US": "English (US)",
-}
-
 
 class LotteryApp:
     def __init__(self, root):
@@ -349,7 +139,6 @@ class LotteryApp:
         self.round_no = 0
         self.rolling = False     # 是否正在滚动抽奖
         self.config = self._load_config()
-        self.language = self.config.get("language", "zh")
         # 记录导出与剩余选项导出可分别指定默认目录
         self.export_dir_records = self.config.get("export_dir_records", "") or ""
         self.export_dir_pool = self.config.get("export_dir_pool", "") or ""
@@ -400,8 +189,6 @@ class LotteryApp:
                 with open(CONFIG_FILE, "r", encoding="utf-8") as f:
                     cfg = json.load(f)
                 if isinstance(cfg, dict):
-                    if cfg.get("language") not in I18N:
-                        cfg["language"] = "zh"
                     # 兼容旧版单一 export_dir：迁移为两类导出共用同一目录
                     old_dir = cfg.get("export_dir", "") or ""
                     cfg.setdefault("export_dir_records", old_dir)
@@ -409,12 +196,11 @@ class LotteryApp:
                     return cfg
         except Exception:
             pass
-        return {"language": "zh", "export_dir_records": "", "export_dir_pool": ""}
+        return {"export_dir_records": "", "export_dir_pool": ""}
 
     def _save_config(self):
         """写回本地配置。"""
         try:
-            self.config["language"] = self.language
             self.config["export_dir_records"] = self.export_dir_records
             self.config["export_dir_pool"] = self.export_dir_pool
             self.config.pop("export_dir", None)  # 清理旧字段
@@ -424,19 +210,8 @@ class LotteryApp:
             pass
 
     def _t(self, key):
-        """获取当前语言的翻译文本。"""
-        return I18N[self.language].get(key, key)
-
-    def _on_language_change(self, event=None):
-        """语言下拉框切换时触发。"""
-        selected = self.language_var.get()
-        # 从显示标签反查语言代码
-        for code, label in LANGUAGE_LABELS.items():
-            if label == selected:
-                self.language = code
-                break
-        self._save_config()
-        self._refresh_ui_text()
+        """获取界面中文文本。"""
+        return I18N["zh"].get(key, key)
 
     def _refresh_ui_text(self):
         """根据当前语言刷新所有界面文本。"""
@@ -448,7 +223,6 @@ class LotteryApp:
         self.btn_clear_list.config(text=t("btn_clear_list"))
         self.lbl_draw_count.config(text=t("lbl_draw_count"))
         self.chk_eliminate.config(text=t("chk_eliminate"))
-        self.lbl_language.config(text=t("lbl_language"))
         self.frame_draw.config(text=t("frame_draw"))
         self.frame_records.config(text=t("frame_records"))
         self.btn_export.config(text=t("btn_export"))
@@ -474,8 +248,7 @@ class LotteryApp:
 
         # 初始显示文字（仅当显示区仍是默认提示时更新）
         current = self.lbl_display.cget("text")
-        defaults = {I18N[l]["display_init"] for l in I18N}
-        defaults.update({I18N[l]["display_default_after_clear"] for l in I18N})
+        defaults = {I18N["zh"]["display_init"], I18N["zh"]["display_default_after_clear"]}
         if current in defaults:
             self.lbl_display.config(text=t("display_init"))
 
@@ -506,17 +279,6 @@ class LotteryApp:
         self.var_eliminate = tk.BooleanVar(value=True)
         self.chk_eliminate = ttk.Checkbutton(top, variable=self.var_eliminate)
         self.chk_eliminate.pack(side=tk.LEFT)
-
-        # 语言选择
-        self.lbl_language = ttk.Label(top)
-        self.lbl_language.pack(side=tk.LEFT, padx=(16, 4))
-        self.language_var = tk.StringVar(value=LANGUAGE_LABELS[self.language])
-        self.cmb_language = ttk.Combobox(
-            top, textvariable=self.language_var, state="readonly", width=14,
-            values=list(LANGUAGE_LABELS.values()),
-        )
-        self.cmb_language.pack(side=tk.LEFT)
-        self.cmb_language.bind("<<ComboboxSelected>>", self._on_language_change)
 
         # 中部：抽奖显示区
         self.frame_draw = ttk.LabelFrame(self.root, padding=10)
@@ -870,11 +632,34 @@ class LotteryApp:
         self.lbl_count.config(text=self._t("lbl_count").format(len(self.name_list), len(self.pool)))
 
     # ---------------- 抽奖 ----------------
+    def _drawn_names(self):
+        """抽奖记录里已经中奖过的名字集合（同一轮的多个中奖者按「、」拆开）。"""
+        drawn = set()
+        for _time_str, _round, result_str, _note in self.records:
+            for name in result_str.split("、"):
+                name = name.strip()
+                if name:
+                    drawn.add(name)
+        return drawn
+
+    def _draw_candidates(self):
+        """本次可抽的候选选项。
+
+        淘汰模式下，除了奖池里现存的项，还要排掉抽奖记录里已经中奖过的项：
+        这样即使是历史上没开淘汰时留下的奖池（或重启后从旧存档恢复的奖池），
+        已经抽出来的选项也不会再被抽到。
+        """
+        if not self.var_eliminate.get():
+            return list(self.pool)
+        drawn = self._drawn_names()
+        return [n for n in self.pool if n not in drawn]
+
     def draw(self):
         t = self._t
         if self.rolling:
             return
-        if not self.pool:
+        candidates = self._draw_candidates()
+        if not candidates:
             messagebox.showwarning(t("msg_confirm"), t("msg_pool_empty"))
             return
         try:
@@ -882,8 +667,8 @@ class LotteryApp:
         except ValueError:
             count = 1
         count = max(1, count)
-        if count > len(self.pool):
-            messagebox.showwarning(t("msg_confirm"), t("msg_pool_insufficient").format(len(self.pool), count))
+        if count > len(candidates):
+            messagebox.showwarning(t("msg_confirm"), t("msg_pool_insufficient").format(len(candidates), count))
             return
 
         self.rolling = True
@@ -894,7 +679,8 @@ class LotteryApp:
     def _roll_step(self):
         elapsed = (datetime.now() - self._roll_start).total_seconds()
         if elapsed < 2.0:
-            sample = random.sample(self.pool, min(5, len(self.pool)))
+            candidates = self._draw_candidates()
+            sample = random.sample(candidates, min(5, len(candidates))) if candidates else []
             self.lbl_display.config(text="  |  ".join(sample), fg="#888")
             self.root.after(60, self._roll_step)
         else:
@@ -906,30 +692,38 @@ class LotteryApp:
             count = max(1, int(self.spin_count.get()))
         except ValueError:
             count = 1
-        count = min(count, len(self.pool))
-        winners = random.sample(self.pool, count)
+        candidates = self._draw_candidates()
+        if not candidates:
+            self.rolling = False
+            self.btn_draw.config(state=tk.NORMAL, text=t("btn_draw"))
+            self._refresh_count()
+            return
+        count = min(count, len(candidates))
+        winners = random.sample(candidates, count)
 
         if self.var_eliminate.get():
             for w in winners:
                 self.pool.remove(w)
             self._save_list()  # 淘汰后奖池变化，持久化以便重启恢复
 
-        self.round_no += 1
         time_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        result_str = "、".join(winners)
-        idx = len(self.records)
-        self.records.append((time_str, self.round_no, result_str, ""))
-        self.tree.insert("", 0, iid=str(idx), values=(time_str, self.round_no, result_str, ""))
-        self._save_record_row(time_str, self.round_no, result_str, "")
+        # 一次抽多个时，每个中奖者单独占一行、单独一个轮次，不再挤在同一轮
+        for w in winners:
+            self.round_no += 1
+            idx = len(self.records)
+            self.records.append((time_str, self.round_no, w, ""))
+            self.tree.insert("", tk.END, iid=str(idx), values=(time_str, self.round_no, w, ""))
+            self._save_record_row(time_str, self.round_no, w, "")
+        self.tree.see(str(len(self.records) - 1))
 
-        self.lbl_display.config(text=result_str, fg="#d40000")
+        self.lbl_display.config(text="、".join(winners), fg="#d40000")
         self._refresh_count()
         self.rolling = False
         self.btn_draw.config(state=tk.NORMAL, text=t("btn_draw"))
 
     # ---------------- 记录 ----------------
     def _is_header_row(self, first_cell):
-        return first_cell in (I18N["zh"]["csv_time"], I18N["en_GB"]["csv_time"], I18N["en_US"]["csv_time"])
+        return first_cell == I18N["zh"]["csv_time"]
 
     def _load_records(self):
         if not os.path.exists(RECORD_FILE):
