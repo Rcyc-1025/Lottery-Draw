@@ -948,8 +948,15 @@ class LotteryApp:
                     self.records.append((row[0], round_no, row[2], note))
                     self.tree.insert("", tk.END, iid=str(idx),
                                      values=(row[0], round_no, row[2], note))
-            if self.records:
-                self.round_no = max(r[1] for r in self.records)
+            # 轮次按记录顺序重新连续编号：历史文件里跳号的记录（例如删过中间某一轮）也会被纠正
+            needs_fix = any(row[1] != i + 1 for i, row in enumerate(self.records))
+            self.records = [(time_str, i + 1, result_str, note)
+                            for i, (time_str, _old_round, result_str, note) in enumerate(self.records)]
+            for idx, (time_str, round_no, result_str, note) in enumerate(self.records):
+                self.tree.item(str(idx), values=(time_str, round_no, result_str, note))
+            self.round_no = len(self.records)
+            if needs_fix:
+                self._rewrite_records_file()  # 顺手把磁盘上的跳号一并纠正，避免与界面不一致
         except Exception:
             pass
 
@@ -1019,7 +1026,8 @@ class LotteryApp:
 
         同时把该记录中的中奖者放回奖池，相当于撤销这次中奖：
         只放回仍在名单里的选项，按名单原有顺序插回，已在奖池中的不重复插入。
-        删掉的若是最大轮次，轮次号回退到剩余最大轮次，避免后续抽奖跳号；
+        删除后剩余记录按顺序重新连续编号（轮次 1..N 不断号），下一次抽奖接在最后，
+        所以删掉中间某一轮不会留下跳号；
         记录被删空时与「清空记录」一致地删除本地记录文件。
         """
         t = self._t
@@ -1050,19 +1058,17 @@ class LotteryApp:
             self._save_list()
             self._refresh_count()
 
+        # 剩余记录按顺序重新连续编号（删掉第 3 轮后，原来的 4、5、6… 变成 3、4、5…）
+        # 必须在写文件之前重排，否则落盘的还是跳号的轮次
+        self.records = [(time_str, i + 1, result_str, note)
+                        for i, (time_str, _old_round, result_str, note) in enumerate(self.records)]
+        self.round_no = len(self.records)
+
         # 记录文件：还有记录就整体重写，删空则删除文件（与清空记录一致）
         if self.records:
             self._rewrite_records_file()
         elif os.path.exists(RECORD_FILE):
             os.remove(RECORD_FILE)
-
-        # 轮次号回退到剩余最大轮次
-        if self.records:
-            max_round = max(r[1] for r in self.records)
-            if self.round_no > max_round:
-                self.round_no = max_round
-        else:
-            self.round_no = 0
 
         self._refresh_records_tree()
 

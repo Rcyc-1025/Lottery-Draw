@@ -9,7 +9,7 @@ No third-party dependencies — runs with the standard library only.
 
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-blue.svg)](https://opensource.org/licenses/MPL-2.0)
 [![Python](https://img.shields.io/badge/Python-3.x-yellow.svg)](https://www.python.org/)
-[![Release](https://img.shields.io/badge/release-v1.2.0-green.svg)](https://github.com/Rcyc-1025/Lottery-Draw/releases)
+[![Release](https://img.shields.io/badge/release-v1.2.1-green.svg)](https://github.com/Rcyc-1025/Lottery-Draw/releases)
 
 </div>
 
@@ -36,7 +36,7 @@ When you need to run a raffle / lucky draw in an offline environment (office par
 - **List Manager** — view every entry with a clear status (in pool / eliminated / has draw record / eliminated with record), filter by status, and use **checkbox multi-select** to batch-delete or batch-set the pool status
 - **Record notes** — double-click a record row (or use the *Edit Note* button) to attach a note to any draw
 - **Record history** — every draw (time / round / result / note) is shown in a table and persisted locally, restored on restart
-- **Delete a record** — select a record row and press <kbd>Delete</kbd> (or click *Delete Record*); no confirmation dialog. The winner goes back into the pool, so a mistaken draw can be undone on the spot
+- **Delete a record** — select a record row and press <kbd>Delete</kbd> (or click *Delete Record*); no confirmation dialog. The winner goes back into the pool, so a mistaken draw can be undone on the spot, and the remaining records are renumbered 1..N so the round column never has a gap
 - **Export records** — one-click export to CSV with a note column (utf-8-sig, opens correctly in Excel)
 - **Export remaining entries** — export the current non-eliminated pool to a txt file (one entry per line, ready to be re-imported)
 - **Separate export locations** — independently configure the default save folder for draw records and for remaining entries
@@ -154,6 +154,10 @@ Run-time generated files (not tracked by git):
 
 ### 9. Changelog
 
+#### v1.2.1
+
+- **Round numbers renumber after a delete** — removing a record no longer leaves a gap in the round column: the remaining records are renumbered 1..N, and the next draw continues right after the last one. History files whose round numbers already had gaps are corrected automatically on startup (only the round column is rewritten; time, result and note stay as they were).
+
 #### v1.2.0
 
 - **Delete a single record** — select a record row and press <kbd>Delete</kbd> (or click *Delete Record*), no confirmation dialog. The winner is returned to the pool; the round number rolls back when the last round is removed, and the local record file is deleted once no records remain.
@@ -203,7 +207,7 @@ This project is licensed under the **Mozilla Public License 2.0** — see the [L
 - **名单管理**：查看每项状态（在奖池中 / 已淘汰 / 有该选项记录 / 已淘汰（有记录）），可按状态筛选，并通过**勾选式多选**批量删除或批量修改奖池状态
 - **抽奖备注**：双击记录行（或点「编辑备注」）即可为任意一轮抽奖添加备注
 - **抽奖记录**：每次抽奖（时间 / 轮次 / 中奖结果 / 备注）实时展示，并自动保存到本地文件，重启后自动恢复
-- **删除记录**：选中记录行按 <kbd>Delete</kbd>（或点「删除记录」）即可删除，无需确认框；中奖者自动放回奖池，抽错了可以当场撤销
+- **删除记录**：选中记录行按 <kbd>Delete</kbd>（或点「删除记录」）即可删除，无需确认框；中奖者自动放回奖池，抽错了可以当场撤销，剩余记录会自动重编为 1..N，轮次列不会跳号
 - **导出记录**：一键导出带备注列的 CSV（utf-8-sig 编码，Excel 打开不乱码）
 - **导出剩余选项**：把当前未淘汰的奖池导出为 txt（一行一个，可直接再次导入）
 - **导出位置分别设置**：抽奖记录与剩余选项可分别配置默认保存文件夹
@@ -320,6 +324,10 @@ Lottery-Draw/
 - 随机抽取使用 Python `random` 模块（Mersenne Twister），**非**密码学安全，不建议用于高赌注博彩。
 
 ### 更新日志
+
+#### v1.2.1
+
+- **删除后轮次自动重排**：删掉某条记录后表格里的轮次不再跳号，剩余记录按顺序重编为 1..N，下一次抽奖接在最后一轮之后。历史记录文件里已经跳号的轮次会在启动时自动纠正（只改轮次列，时间、中奖结果和备注保持原样）。
 
 #### v1.2.0
 
